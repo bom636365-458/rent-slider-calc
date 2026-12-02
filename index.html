@@ -823,7 +823,8 @@
       s = (v >= 10 ? String(Math.round(v)) : (Math.round(v * 100) / 100).toString()) + '억';
     } else if (won >= 10000){
       var m = won / 10000;
-      s = (Math.round(m * 10) / 10).toString().replace(/\.0$/, '') + '만';
+      var r = Math.round(m * 10) / 10;
+      s = (Number.isInteger(r) ? nf.format(r) : r.toFixed(1)) + '만';
     } else {
       s = nf.format(won);
     }
@@ -1534,7 +1535,9 @@
     var tw = x.measureText(rirTxt).width;
     rr(x, PAD + 40, pY + 190, tw + 56, 62, 31);
     x.fillStyle = pillCol; x.fill();
+    x.textBaseline = 'middle';
     x.fillStyle = '#1B1233'; x.fillText(rirTxt, PAD + 68, pY + 222);
+    x.textBaseline = 'alphabetic';
 
     // mini verdict in panel
     var vtxt = Math.abs(c.diff) < 10000
