@@ -1122,6 +1122,7 @@
     el.heroLabel.textContent = '이번 달 주거비 · ' + (viewRent ? '월세' : '전세') + ' 기준';
     el.heroAmount.innerHTML = fmtWon(heroOut).replace(/원$/, '') + '<span class="unit">원</span>';
     el.heroAmount.setAttribute('aria-label', '이번 달 주거비 ' + fmtWon(heroOut));
+    fitHero();
 
     var chips = [];
     if (viewRent){
@@ -1238,6 +1239,20 @@
 
     renderHistory();
     return c;
+  }
+
+  function fitHero(){
+    var node = el.heroAmount;
+    node.style.fontSize = '';
+    var box = node.parentElement;
+    var avail = box.clientWidth;
+    var size = parseFloat(window.getComputedStyle(node).fontSize) || 32;
+    var guard = 0;
+    while (node.scrollWidth > avail && size > 19 && guard < 20){
+      size -= 2;
+      node.style.fontSize = size + 'px';
+      guard++;
+    }
   }
 
   function setBar(bar, segs, max){
@@ -1428,6 +1443,14 @@
     }
   });
 
+  $('historyList').addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var item = e.target.closest('.hitem');
+    if (!item) return;
+    e.preventDefault();
+    item.click();
+  });
+
   $('btnBarHistory').addEventListener('click', function(){
     var sec = document.getElementById('sec7');
     if (sec && sec.closest('.card').scrollIntoView) sec.closest('.card').scrollIntoView({behavior:'smooth', block:'start'});
@@ -1603,6 +1626,8 @@
 
   var lastCardURL = '';
   function makeCard(showToast){
+    window.__cardDone = false;
+    window.__cardError = '';
     function go(){
       try{
         var res = drawCard();
