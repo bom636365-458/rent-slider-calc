@@ -1677,8 +1677,13 @@
     }catch(e){}
   }
   $('btnShare').addEventListener('click', function(){
-    if (!lastCardURL){ makeCard(false); }
-    var blob = dataURLtoBlob(lastCardURL || window.__lastCard || '');
+    if (!lastCardURL){
+      var r = drawCard();
+      lastCardURL = r.dataURL;
+      $('previewImg').src = lastCardURL;
+      $('previewWrap').classList.add('on');
+    }
+    var blob = dataURLtoBlob(lastCardURL);
     var file = new File([blob], '주거비-진단.png', {type:'image/png'});
     navigator.share({files:[file], title:'주거비 진단', text:'전세 vs 월세 주거비 진단'}).catch(function(){});
   });
